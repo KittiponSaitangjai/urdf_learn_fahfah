@@ -1,0 +1,61 @@
+1.Create Ros2 package
+ros2 pkg create --build-type ament_cmake xxx
+
+2.Copy file meshes and urdf to ros2 package
+
+3.Edit CMakelists.txt and package.xml
+### CMakeLists.txt
+
+find_package(ament_cmake REQUIRED)
+find_package(urdf_tutorial REQUIRED)
+
+install(
+  DIRECTORY meshes urdf
+  DESTINATION share/${PROJECT_NAME}
+)
+
+### package.xml
+
+<buildtool_depend>ament_cmake</buildtool_depend>
+<depend>urdf_tutorial</depend>
+
+### in urdf > xxx.urdf
+
+package://demo > file:///home/fah/ros2_ws/src/demo/
+
+4.Colcon Build
+
+source install/setup.bash
+
+ros2 launch urdf_tutorial display.launch.py model:=/home/fah/ros2_ws/src/robot1/urdf/robot1.urdf
+
+#launch file with gazebo
+ros2 launch robot1 gazebo.launch.py
+
+#launch laser merge
+ros2 launch laser_scan_merger laser_scan_merger.launch
+
+#use slam to create maps
+ros2 launch slam_toolbox online_async_launch.py use_sim_time:=True
+
+#open rviz
+ros2 run rviz2 rviz2 -d /opt/ros/humble/share/nav2_bringup/rviz/nav2_default_view.rviz
+
+#save maps
+ros2 run nav2_map_server map_saver_cli -f ~/maps/my_map
+
+#edit map.yaml
+image: /home/fah/maps/my_map_v2.pgm #ตั้ง part เป็นแบบเต็ม
+
+#set navigation to use my_map
+ros2 launch nav2_bringup bringup_launch.py use_sim_time:=True map:=~/maps/my_map_v2.yaml
+
+#open rviz2
+ros2 launch nav2_bringup rviz_launch.py
+
+
+#open rviz2
+ros2 run rviz2 rviz2 --ros-args -p use_sim_time:=True
+
+
+
